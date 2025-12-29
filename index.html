@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bitcoin Price App By Sagar Patankar</title>
+
+    <style>
+        * {
+            font-size: 32px;
+            text-align: center;
+            margin: auto;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #fdfcfb, #e0f2fe, #e9fce9);
+        }
+
+        h1 {
+            width: 78%;
+            padding: 1.8%;
+            color: white;
+            background: linear-gradient(to right, #00c6ff, #0072ff);
+            border-radius: 40px;
+            box-shadow: 0px 8px 18px rgba(0,0,0,0.25);
+        }
+
+        .fc {
+            margin-top: 50px;
+            background: linear-gradient(135deg, #ffffff, #f5fbff);
+            padding: 4%;
+            width: 68%;
+            border-radius: 40px;
+            border: solid 2px #cfe8ff;
+            box-shadow: 0px 10px 22px rgba(0,0,0,0.18);
+        }
+
+        input[type=radio] {
+            height: 0.6em;
+            width: 2%;
+            margin-left: 30px;
+            cursor: pointer;
+        }
+
+        input[type=submit] {
+            margin-top: 40px;
+            padding: 14px 50px;
+            font-size: 32px;
+            border-radius: 35px;
+            border: none;
+            background: linear-gradient(to right, #84fab0, #8fd3f4);
+            color: #222;
+            cursor: pointer;
+            box-shadow: 0px 6px 14px rgba(0,0,0,0.25);
+        }
+
+        input[type=submit]:hover {
+            transform: scale(1.08);
+        }
+
+        #msg {
+            margin-top: 45px;
+            font-size: 44px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <br/>
+    <h1>Live Bitcoin Price App</h1>
+
+    <div class="fc">
+        <form onsubmit="show(event)">
+            <input type="radio" name="currency" id="usd" checked/> USD
+            <input type="radio" name="currency" id="gbp"/> GBP
+            <input type="radio" name="currency" id="eur"/> EUR
+            <input type="radio" name="currency" id="inr"/> INR
+            <br/><br/>
+            <input type="radio" name="currency" id="jpy"/> JPY
+            <input type="radio" name="currency" id="aud"/> AUD
+            <input type="radio" name="currency" id="cad"/> CAD
+            <br/><br/>
+            <input type="submit" value="Get Price"/>
+        </form>
+    </div>
+
+    <h2 id="msg"></h2>
+
+    <script>
+        function show(event) {
+            event.preventDefault();
+
+            let curr = "usd";
+            if (document.getElementById("gbp").checked) curr = "gbp";
+            else if (document.getElementById("eur").checked) curr = "eur";
+            else if (document.getElementById("inr").checked) curr = "inr";
+            else if (document.getElementById("jpy").checked) curr = "jpy";
+            else if (document.getElementById("aud").checked) curr = "aud";
+            else if (document.getElementById("cad").checked) curr = "cad";
+
+            let msg = document.getElementById("msg");
+            let url = "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=" + curr;
+
+            msg.innerHTML = "Loading...";
+            msg.style.color = "#0072ff";
+
+            fetch(url)
+            .then(res => res.json())
+            .then(data => {
+                let price = data.bitcoin[curr];
+
+                let formatted = new Intl.NumberFormat("en-US", {
+                    style: "currency",
+                    currency: curr.toUpperCase()
+                }).format(price);
+
+                msg.innerHTML = formatted;
+                msg.style.color = "#2e8b57";
+            })
+            .catch(() => {
+                msg.innerHTML = "Error fetching data";
+                msg.style.color = "red";
+            });
+        }
+    </script>
+
+</body>
+</html>
